@@ -15,7 +15,7 @@ function getUserIdFromToken(token: string) {
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const token = req.headers.get('authorization')?.replace('Bearer ', '')
@@ -29,7 +29,7 @@ export async function GET(
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
     }
 
-    const serverId = params.id
+    const { id: serverId } = await params
 
     // Check if user is member of server
     const memberCheck = await query(

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useStore } from '@/lib/store'
 import { Plus, LogOut, Settings, Mic, Headphones } from 'lucide-react'
 import { useAuth } from '@/components/providers'
-import { servers } from '@/lib/api'
+import { servers as serversApi } from '@/lib/api'
 import CreateServerModal from './create-server-modal'
 import Link from 'next/link'
 
@@ -19,7 +19,7 @@ export default function Sidebar({ onLogout }: SidebarProps) {
 
   const handleCreateServer = async (name: string) => {
     try {
-      const response = await servers.create(name)
+      const response = await serversApi.create(name)
       setServers([...servers, response.server])
       setIsModalOpen(false)
     } catch (error) {

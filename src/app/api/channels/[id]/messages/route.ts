@@ -15,7 +15,7 @@ function getUserIdFromToken(token: string) {
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const token = req.headers.get('authorization')?.replace('Bearer ', '')
@@ -29,7 +29,7 @@ export async function GET(
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
     }
 
-    const channelId = params.id
+    const { id: channelId } = await params
 
     // Get messages with user info
     const result = await query(
@@ -53,7 +53,7 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const token = req.headers.get('authorization')?.replace('Bearer ', '')
@@ -67,7 +67,7 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
     }
 
-    const channelId = params.id
+    const { id: channelId } = await params
     const { content } = await req.json()
 
     if (!content) {

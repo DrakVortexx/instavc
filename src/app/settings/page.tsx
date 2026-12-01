@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from 'react'
 import { useStore } from '@/lib/store'
-import { useSupabase } from '@/components/providers'
-import { X, Camera, Save } from 'lucide-react'
+import { useAuth } from '@/components/providers'
+import { Camera, Save } from 'lucide-react'
 
 export default function SettingsPage() {
-  const { user, setUser } = useStore()
-  const supabase = useSupabase()
+  const { user: storeUser, setUser } = useStore()
+  const { token } = useAuth()
   const [displayName, setDisplayName] = useState('')
   const [customStatus, setCustomStatus] = useState('')
   const [status, setStatus] = useState('online')
@@ -15,34 +15,42 @@ export default function SettingsPage() {
   const [avatarUrl, setAvatarUrl] = useState('')
 
   useEffect(() => {
-    if (user) {
-      setDisplayName(user.display_name || '')
-      setCustomStatus(user.custom_status || '')
-      setStatus(user.status || 'online')
-      setAvatarUrl(user.avatar_url || '')
+    if (storeUser) {
+      setDisplayName(storeUser.display_name || '')
+      setCustomStatus(storeUser.custom_status || '')
+      setStatus(storeUser.status || 'online')
+      setAvatarUrl(storeUser.avatar_url || '')
     }
-  }, [user])
+  }, [storeUser])
 
   const handleSave = async () => {
-    if (!user) return
+    if (!storeUser || !token) return
 
     setLoading(true)
 
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
+      const response = await fetch(`/api/users/${storeUser.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
           display_name: displayName,
           custom_status: customStatus,
           status,
           avatar_url: avatarUrl,
-        })
-        .eq('id', user.id)
+        }),
+      })
 
-      if (error) throw error
+      if (!response.ok) {
+        throw new Error('Failed to update profile')
+      }
+
+      const updatedUser = await response.json()
 
       setUser({
-        ...user,
+        ...storeUser,
         display_name: displayName,
         custom_status: customStatus,
         status,
@@ -60,38 +68,19 @@ export default function SettingsPage() {
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file || !user) return
+    if (!file || !storeUser) return
 
     try {
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${user.id}-${Date.now()}.${fileExt}`
-      const filePath = `avatars/${fileName}`
-
-      // Upload to Supabase Storage (you'll need to create a storage bucket)
-      // For now, we'll use a placeholder URL
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, file)
-
-      if (uploadError) {
-        // If storage is not set up, use a placeholder
-        setAvatarUrl(`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`)
-        return
-      }
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('avatars')
-        .getPublicUrl(filePath)
-
-      setAvatarUrl(publicUrl)
+      // For now, use a placeholder avatar service
+      // You can implement actual file upload to your backend later
+      setAvatarUrl(`https://api.dicebear.com/7.x/avataaars/svg?seed=${storeUser.username}`)
     } catch (err) {
       console.error('Error uploading avatar:', err)
-      // Fallback to placeholder
-      setAvatarUrl(`https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.username}`)
+      setAvatarUrl(`https://api.dicebear.com/7.x/avataaars/svg?seed=${storeUser?.username}`)
     }
   }
 
-  if (!user) return null
+  if (!storeUser) return null
 
   return (
     <div className="min-h-screen bg-gray-900 p-8">
@@ -110,7 +99,7 @@ export default function SettingsPage() {
                 />
               ) : (
                 <div className="w-24 h-24 rounded-full bg-indigo-500 flex items-center justify-center text-white text-3xl font-semibold">
-                  {user.username[0].toUpperCase()}
+                  {storeUser.username[0].toUpperCase()}
                 </div>
               )}
               <label className="absolute bottom-0 right-0 bg-indigo-600 p-2 rounded-full cursor-pointer hover:bg-indigo-700 transition">
@@ -124,8 +113,8 @@ export default function SettingsPage() {
               </label>
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-white">{user.username}</h2>
-              <p className="text-gray-400">#{user.username}</p>
+              <h2 className="text-xl font-semibold text-white">{storeUser.username}</h2>
+              <p className="text-gray-400">#{storeUser.username}</p>
             </div>
           </div>
 
