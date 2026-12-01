@@ -9,6 +9,8 @@ export async function POST(req: NextRequest) {
   try {
     const { username, email, password } = await req.json()
 
+    console.log('Registration attempt:', { username, email })
+
     if (!username || !email || !password) {
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -22,6 +24,8 @@ export async function POST(req: NextRequest) {
       [username, email]
     )
 
+    console.log('Existing user check:', existingUser.rows.length > 0 ? 'User exists' : 'User does not exist')
+
     if (existingUser.rows.length > 0) {
       return NextResponse.json(
         { error: 'Username or email already exists' },
@@ -31,6 +35,7 @@ export async function POST(req: NextRequest) {
 
     // Hash password
     const passwordHash = await bcrypt.hash(password, 10)
+    console.log('Password hashed successfully')
 
     // Create user
     const result = await query(
@@ -39,6 +44,7 @@ export async function POST(req: NextRequest) {
     )
 
     const user = result.rows[0]
+    console.log('User created successfully:', user.id)
 
     // Generate JWT token
     const token = jwt.sign(

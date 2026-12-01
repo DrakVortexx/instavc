@@ -9,6 +9,8 @@ export async function POST(req: NextRequest) {
   try {
     const { email, password } = await req.json()
 
+    console.log('Login attempt for email:', email)
+
     if (!email || !password) {
       return NextResponse.json(
         { error: 'Missing email or password' },
@@ -22,9 +24,11 @@ export async function POST(req: NextRequest) {
       [email]
     )
 
+    console.log('User query result:', result.rows.length > 0 ? 'User found' : 'User not found')
+
     if (result.rows.length === 0) {
       return NextResponse.json(
-        { error: 'Invalid credentials' },
+        { error: 'Invalid credentials - user not found' },
         { status: 401 }
       )
     }
@@ -34,9 +38,11 @@ export async function POST(req: NextRequest) {
     // Verify password
     const validPassword = await bcrypt.compare(password, user.password_hash)
 
+    console.log('Password validation:', validPassword ? 'Success' : 'Failed')
+
     if (!validPassword) {
       return NextResponse.json(
-        { error: 'Invalid credentials' },
+        { error: 'Invalid credentials - incorrect password' },
         { status: 401 }
       )
     }
@@ -50,6 +56,8 @@ export async function POST(req: NextRequest) {
 
     // Return user without password
     const { password_hash, ...userWithoutPassword } = user
+
+    console.log('Login successful for user:', user.username)
 
     return NextResponse.json({
       user: userWithoutPassword,
