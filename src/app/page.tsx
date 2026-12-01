@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/components/providers'
 import { useStore } from '@/lib/store'
@@ -12,19 +12,20 @@ import Chat from '@/components/chat'
 export const dynamic = 'force-dynamic'
 
 export default function Home() {
-  const { user, clearAuth } = useAuth()
+  const { user, clearAuth, isLoading: authLoading } = useAuth()
   const router = useRouter()
   const { setUser, setServers, setChannels, setMessages } = useStore()
 
   useEffect(() => {
-    if (!user) {
-      router.push('/auth/login')
-      return
+    if (!authLoading) {
+      if (!user) {
+        router.push('/auth/login')
+      } else {
+        setUser(user)
+        loadServers()
+      }
     }
-
-    setUser(user)
-    loadServers()
-  }, [user, router, setUser])
+  }, [user, authLoading, router, setUser])
 
   const loadServers = async () => {
     try {
@@ -72,6 +73,21 @@ export default function Home() {
   const handleLogout = () => {
     clearAuth()
     router.push('/auth/login')
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-gray-900">
+        <div className="text-center">
+          <div className="inline-block w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+          <p className="text-gray-400">Loading InstaVC...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return null // Will redirect in useEffect
   }
 
   return (

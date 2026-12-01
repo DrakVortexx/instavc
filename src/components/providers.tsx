@@ -17,6 +17,7 @@ interface AuthContextType {
   token: string | null
   setAuth: (user: User, token: string) => void
   clearAuth: () => void
+  isLoading: boolean
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -24,6 +25,7 @@ const AuthContext = createContext<AuthContextType | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     // Load auth from localStorage
@@ -31,9 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const savedUser = localStorage.getItem('user')
 
     if (savedToken && savedUser) {
-      setToken(savedToken)
-      setUser(JSON.parse(savedUser))
+      try {
+        setToken(savedToken)
+        setUser(JSON.parse(savedUser))
+      } catch (error) {
+        console.error('Error parsing saved user:', error)
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+      }
     }
+    setIsLoading(false)
   }, [])
 
   const setAuth = (user: User, token: string) => {
@@ -51,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, setAuth, clearAuth }}>
+    <AuthContext.Provider value={{ user, token, setAuth, clearAuth, isLoading }}>
       {children}
     </AuthContext.Provider>
   )
