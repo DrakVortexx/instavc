@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useSupabase } from '@/components/providers'
+import { useAuth } from '@/components/providers'
+import { auth } from '@/lib/api'
 import Link from 'next/link'
 
 export default function LoginPage() {
@@ -10,7 +11,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const supabase = useSupabase()
+  const { setAuth } = useAuth()
   const router = useRouter()
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -19,15 +20,9 @@ export default function LoginPage() {
     setError('')
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
-
-      if (error) throw error
-
+      const response = await auth.login(email, password)
+      setAuth(response.user, response.token)
       router.push('/')
-      router.refresh()
     } catch (err: any) {
       setError(err.message)
     } finally {

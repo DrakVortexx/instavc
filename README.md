@@ -1,23 +1,21 @@
 # InstaVC - Discord Clone
 
-A full-featured Discord clone built with Next.js, TypeScript, Tailwind CSS, and Supabase.
+A full-featured Discord clone built with Next.js, TypeScript, Tailwind CSS, and PostgreSQL.
 
 ## Features
 
-- **Authentication**: User registration and login with Supabase Auth
+- **Authentication**: User registration and login with JWT
 - **Servers**: Create and join servers
-- **Text Channels**: Real-time messaging with Supabase Realtime
-- **Voice Channels**: WebRTC-based voice chat
-- **Screen Sharing**: Browser-based screen streaming
+- **Text Channels**: Messaging with REST API
 - **User Profiles**: Customizable display names, avatars, and status
-- **Real-time Updates**: Live message updates using Supabase subscriptions
+- **Simple Setup**: Only requires a DATABASE_URL
 
 ## Tech Stack
 
 - **Frontend**: Next.js 16 (App Router), TypeScript, Tailwind CSS
-- **Backend**: Supabase (Database, Auth, Realtime, Storage)
+- **Backend**: PostgreSQL with Node.js (pg)
+- **Authentication**: JWT with bcryptjs
 - **State Management**: Zustand
-- **Voice/Video**: WebRTC via simple-peer
 - **Deployment**: Render (Free Tier)
 
 ## Setup Instructions
@@ -25,7 +23,7 @@ A full-featured Discord clone built with Next.js, TypeScript, Tailwind CSS, and 
 ### 1. Prerequisites
 
 - Node.js 18+ installed
-- A Supabase account (free tier)
+- A PostgreSQL database (can use Supabase, Neon, Railway, etc.)
 
 ### 2. Install Dependencies
 
@@ -34,27 +32,26 @@ cd instavc
 npm install
 ```
 
-### 3. Set Up Supabase
+### 3. Set Up Database
 
-1. Create a new project at [supabase.com](https://supabase.com)
-2. Go to the SQL Editor in your Supabase dashboard
-3. Run the schema from `supabase/schema.sql`
-4. Create a storage bucket named `avatars` (optional, for custom avatars)
-5. Get your project URL and anon key from Settings > API
+1. Get your PostgreSQL database connection string (DATABASE_URL)
+2. Run the schema from `schema.sql` in your database
+3. Generate a random JWT_SECRET for authentication
 
 ### 4. Configure Environment Variables
 
 Create a `.env.local` file in the root:
 
 ```bash
-SUPABASE_CONNECTION_STRING=your_supabase_pooler_connection_string
-SUPABASE_ANON_KEY=your_supabase_anon_key
+DATABASE_URL=your_database_url
+JWT_SECRET=your_random_secret_key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-You can find the pooler connection string in your Supabase project settings under:
-- Settings > Database > Connection String > Transaction Pooling (Connection String)
-- The anon key is in Settings > API > anon/public key
+Example DATABASE_URL format:
+```
+postgresql://username:password@host:port/database
+```
 
 ### 5. Run Development Server
 
@@ -89,8 +86,8 @@ git push -u origin main
    - **Build Command**: `npm run build`
    - **Start Command**: `npm start`
 5. Add environment variables:
-   - `SUPABASE_CONNECTION_STRING`: Your Supabase pooler connection string
-   - `SUPABASE_ANON_KEY`: Your Supabase anon key
+   - `DATABASE_URL`: Your PostgreSQL connection string
+   - `JWT_SECRET`: A random secret key for JWT signing
    - `NEXT_PUBLIC_APP_URL`: https://instavc.onrender.com
 6. Click "Create Web Service"
 
@@ -100,28 +97,23 @@ Render will automatically deploy your app. The free tier includes:
 - Shared CPU
 - 750 hours/month
 
-### 3. Update Supabase Settings
+### 3. Set Up Database on Render
 
-In your Supabase dashboard:
-1. Go to Authentication > URL Configuration
-2. Add your Render URL to Site URL and Redirect URLs
-3. Example: `https://instavc.onrender.com`
+You can use Render's PostgreSQL (free tier) or an external database like Supabase:
+
+**Option 1: Render PostgreSQL**
+1. Create a PostgreSQL database on Render
+2. Copy the Internal Database URL
+3. Use it as DATABASE_URL
+4. Run the schema.sql in the database
+
+**Option 2: External Database (Supabase, Neon, etc.)**
+1. Create a database on your preferred service
+2. Get the connection string
+3. Use it as DATABASE_URL
+4. Run the schema.sql in the database
 
 ## Free Tier Optimization
-
-### Supabase Free Tier Limits
-- 500 MB database storage
-- 1 GB file storage
-- 2 GB bandwidth/month
-- 50,000 monthly active users
-
-### Optimization Tips
-
-1. **Database**: Use indexes (already included in schema)
-2. **Storage**: Compress images before upload
-3. **Realtime**: Limit subscriptions to active channels only
-4. **Caching**: Use Zustand persist for client-side state
-5. **Messages**: Consider implementing message pagination for large channels
 
 ### Render Free Tier Optimization
 
@@ -130,38 +122,49 @@ In your Supabase dashboard:
 3. **Memory**: The app is optimized for 512 MB RAM
 4. **CPU**: Async operations prevent blocking
 
+### Database Optimization
+
+1. **Indexes**: Included in schema for performance
+2. **Connection Pooling**: pg library handles pooling
+3. **Queries**: Optimized with proper indexes
+
 ## Architecture
 
 ### Database Schema
 
-- `profiles`: User profiles
+- `users`: User accounts with passwords
 - `servers`: Server information
 - `server_members`: Server membership
 - `channels`: Text and voice channels
 - `messages`: Chat messages
-- `message_attachments`: File attachments
 - `voice_rooms`: Active voice sessions
 - `dm_conversations`: Direct message conversations
 - `dm_messages`: Direct messages
 - `friends`: Friend relationships
 
-### Real-time Features
+### API Routes
 
-- **Messages**: Postgres changes subscription on channels
-- **Voice Rooms**: Postgres changes subscription for participant updates
-- **Presence**: Supabase Auth session management
+- `POST /api/auth/register`: User registration
+- `POST /api/auth/login`: User login
+- `GET /api/servers`: Get user's servers
+- `POST /api/servers`: Create a server
+- `GET /api/servers/[id]/channels`: Get server channels
+- `GET /api/channels/[id]/messages`: Get channel messages
+- `POST /api/channels/[id]/messages`: Send a message
 
-### Voice Chat
+### Authentication
 
-Uses WebRTC with simple-peer for peer-to-peer audio. For production:
-- Add a signaling server (WebSocket)
-- Implement STUN/TURN servers for NAT traversal
-- Add SFU (Selective Forwarding Unit) for group calls
+Uses JWT (JSON Web Tokens) for authentication:
+- Passwords are hashed with bcryptjs
+- Tokens are signed with JWT_SECRET
+- Tokens are stored in localStorage and cookies
+- Middleware validates tokens on protected routes
 
 ## Future Enhancements
 
-- [ ] WebSocket signaling server for voice chat
-- [ ] Video calling (camera)
+- [ ] Real-time messaging with WebSockets
+- [ ] Voice chat with WebRTC
+- [ ] Screen sharing
 - [ ] Message reactions
 - [ ] Threaded replies
 - [ ] File uploads

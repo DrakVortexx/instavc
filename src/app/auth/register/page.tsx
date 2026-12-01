@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useSupabase } from '@/components/providers'
+import { useAuth } from '@/components/providers'
+import { auth } from '@/lib/api'
 import Link from 'next/link'
 
 export default function RegisterPage() {
@@ -11,7 +12,7 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const supabase = useSupabase()
+  const { setAuth } = useAuth()
   const router = useRouter()
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -20,20 +21,9 @@ export default function RegisterPage() {
     setError('')
 
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            username,
-            display_name: username,
-          },
-        },
-      })
-
-      if (error) throw error
-
-      router.push('/auth/login')
+      const response = await auth.register(username, email, password)
+      setAuth(response.user, response.token)
+      router.push('/')
     } catch (err: any) {
       setError(err.message)
     } finally {

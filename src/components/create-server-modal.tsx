@@ -1,70 +1,28 @@
 'use client'
 
 import { useState } from 'react'
-import { useSupabase } from '@/components/providers'
-import { useStore } from '@/lib/store'
 import { X } from 'lucide-react'
 
 interface CreateServerModalProps {
   isOpen: boolean
   onClose: () => void
+  onCreate: (name: string) => void
 }
 
-export default function CreateServerModal({ isOpen, onClose }: CreateServerModalProps) {
+export default function CreateServerModal({ isOpen, onClose, onCreate }: CreateServerModalProps) {
   const [name, setName] = useState('')
   const [loading, setLoading] = useState(false)
-  const supabase = useSupabase()
-  const { user, setServers, servers } = useStore()
 
   if (!isOpen) return null
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !user) return
+    if (!name.trim()) return
 
     setLoading(true)
-
     try {
-      // Create server
-      const { data: server, error: serverError } = await supabase
-        .from('servers')
-        .insert({
-          name,
-          owner_id: user.id,
-        })
-        .select()
-        .single()
-
-      if (serverError) throw serverError
-
-      // Add owner as member
-      const { error: memberError } = await supabase.from('server_members').insert({
-        server_id: server.id,
-        user_id: user.id,
-        role: 'owner',
-      })
-
-      if (memberError) throw memberError
-
-      // Create default channels
-      await supabase.from('channels').insert([
-        {
-          server_id: server.id,
-          name: 'general',
-          type: 'text',
-          position: 0,
-        },
-        {
-          server_id: server.id,
-          name: 'General',
-          type: 'voice',
-          position: 1,
-        },
-      ])
-
-      setServers([...servers, server])
+      await onCreate(name)
       setName('')
-      onClose()
     } catch (error) {
       console.error('Error creating server:', error)
     } finally {

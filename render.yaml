@@ -6,9 +6,9 @@ services:
     buildCommand: npm run build
     startCommand: npm start
     envVars:
-      - key: SUPABASE_CONNECTION_STRING
+      - key: DATABASE_URL
         sync: false
-      - key: SUPABASE_ANON_KEY
+      - key: JWT_SECRET
         sync: false
       - key: NEXT_PUBLIC_APP_URL
         value: https://instavc.onrender.com

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SupabaseProvider } from "@/components/providers";
+import { AuthProvider } from "@/components/providers";
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "InstaVC - Discord Clone",
-  description: "A Discord clone built with Next.js and Supabase",
+  description: "A Discord clone built with Next.js and PostgreSQL",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,9 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SupabaseProvider>
+        <AuthProvider>
           {children}
-        </SupabaseProvider>
+        </AuthProvider>
       </body>
     </html>
   );

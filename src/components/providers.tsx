@@ -1,24 +1,66 @@
 'use client'
 
-import { createContext, useContext } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createContext, useContext, ReactNode, useState, useEffect } from 'react'
 
-const SupabaseContext = createContext<any>(null)
+interface User {
+  id: number
+  username: string
+  email: string
+  display_name: string
+  avatar_url: string | null
+  status: string
+  custom_status?: string
+}
 
-export function SupabaseProvider({ children }: { children: React.ReactNode }) {
-  const supabase = createClient()
+interface AuthContextType {
+  user: User | null
+  token: string | null
+  setAuth: (user: User, token: string) => void
+  clearAuth: () => void
+}
+
+const AuthContext = createContext<AuthContextType | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+
+  useEffect(() => {
+    // Load auth from localStorage
+    const savedToken = localStorage.getItem('token')
+    const savedUser = localStorage.getItem('user')
+
+    if (savedToken && savedUser) {
+      setToken(savedToken)
+      setUser(JSON.parse(savedUser))
+    }
+  }, [])
+
+  const setAuth = (user: User, token: string) => {
+    setUser(user)
+    setToken(token)
+    localStorage.setItem('token', token)
+    localStorage.setItem('user', JSON.stringify(user))
+  }
+
+  const clearAuth = () => {
+    setUser(null)
+    setToken(null)
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+  }
 
   return (
-    <SupabaseContext.Provider value={supabase}>
+    <AuthContext.Provider value={{ user, token, setAuth, clearAuth }}>
       {children}
-    </SupabaseContext.Provider>
+    </AuthContext.Provider>
   )
 }
 
-export const useSupabase = () => {
-  const context = useContext(SupabaseContext)
+export const useAuth = () => {
+  const context = useContext(AuthContext)
   if (!context) {
-    throw new Error('useSupabase must be used within SupabaseProvider')
+    throw new Error('useAuth must be used within AuthProvider')
   }
   return context
 }

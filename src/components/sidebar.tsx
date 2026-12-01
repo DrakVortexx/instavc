@@ -3,21 +3,28 @@
 import { useState } from 'react'
 import { useStore } from '@/lib/store'
 import { Plus, LogOut, Settings, Mic, Headphones } from 'lucide-react'
-import { useSupabase } from '@/components/providers'
-import { useRouter } from 'next/navigation'
+import { useAuth } from '@/components/providers'
+import { servers } from '@/lib/api'
 import CreateServerModal from './create-server-modal'
 import Link from 'next/link'
 
-export default function Sidebar() {
-  const { user, servers, currentServer, setCurrentServer, setUser } = useStore()
-  const supabase = useSupabase()
-  const router = useRouter()
+interface SidebarProps {
+  onLogout: () => void
+}
+
+export default function Sidebar({ onLogout }: SidebarProps) {
+  const { user } = useAuth()
+  const { servers, currentServer, setCurrentServer, setServers } = useStore()
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-    setUser(null)
-    router.push('/auth/login')
+  const handleCreateServer = async (name: string) => {
+    try {
+      const response = await servers.create(name)
+      setServers([...servers, response.server])
+      setIsModalOpen(false)
+    } catch (error) {
+      console.error('Error creating server:', error)
+    }
   }
 
   return (
@@ -91,7 +98,7 @@ export default function Sidebar() {
                 <Settings size={20} />
               </Link>
               <button
-                onClick={handleLogout}
+                onClick={onLogout}
                 className="text-gray-400 hover:text-red-400 transition"
               >
                 <LogOut size={20} />
@@ -100,7 +107,7 @@ export default function Sidebar() {
           </div>
         </div>
       </div>
-      <CreateServerModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <CreateServerModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onCreate={handleCreateServer} />
     </>
   )
 }
