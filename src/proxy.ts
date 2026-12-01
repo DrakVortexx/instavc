@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import jwt from 'jsonwebtoken'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production'
+const JWT_SECRET = process.env.SECRET || 'your-secret-key-change-in-production'
 
 export async function proxy(req: NextRequest) {
   const token = req.cookies.get('token')?.value

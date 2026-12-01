@@ -36,7 +36,7 @@ npm install
 
 1. Get your PostgreSQL database connection string (DATABASE_URL)
 2. Run the schema from `schema.sql` in your database
-3. Generate a random JWT_SECRET for authentication
+3. Generate a random SECRET for authentication
 
 ### 4. Configure Environment Variables
 
@@ -44,7 +44,7 @@ Create a `.env.local` file in the root:
 
 ```bash
 DATABASE_URL=your_database_url
-JWT_SECRET=your_random_secret_key
+SECRET=your_secret_key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
@@ -87,7 +87,7 @@ git push -u origin main
    - **Start Command**: `npm start`
 5. Add environment variables:
    - `DATABASE_URL`: Your PostgreSQL connection string
-   - `JWT_SECRET`: A random secret key for JWT signing
+   - `SECRET`: A random secret key for JWT signing
    - `NEXT_PUBLIC_APP_URL`: https://instavc.onrender.com
 6. Click "Create Web Service"
 
@@ -156,7 +156,7 @@ You can use Render's PostgreSQL (free tier) or an external database like Supabas
 
 Uses JWT (JSON Web Tokens) for authentication:
 - Passwords are hashed with bcryptjs
-- Tokens are signed with JWT_SECRET
+- Tokens are signed with SECRET
 - Tokens are stored in localStorage and cookies
 - Middleware validates tokens on protected routes
 
