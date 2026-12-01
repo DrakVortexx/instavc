@@ -47,11 +47,14 @@ npm install
 Create a `.env.local` file in the root:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+SUPABASE_CONNECTION_STRING=your_supabase_pooler_connection_string
+SUPABASE_ANON_KEY=your_supabase_anon_key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
+
+You can find the pooler connection string in your Supabase project settings under:
+- Settings > Database > Connection String > Transaction Pooling (Connection String)
+- The anon key is in Settings > API > anon/public key
 
 ### 5. Run Development Server
 
@@ -85,7 +88,10 @@ git push -u origin main
    - **Runtime**: Node
    - **Build Command**: `npm run build`
    - **Start Command**: `npm start`
-5. Add environment variables from your `.env.local`
+5. Add environment variables:
+   - `SUPABASE_CONNECTION_STRING`: Your Supabase pooler connection string
+   - `SUPABASE_ANON_KEY`: Your Supabase anon key
+   - `NEXT_PUBLIC_APP_URL`: https://instavc.onrender.com
 6. Click "Create Web Service"
 
 Render will automatically deploy your app. The free tier includes:
