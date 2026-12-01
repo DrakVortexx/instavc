@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware'
 interface User {
   id: number
   username: string
+  email: string
   display_name: string
   avatar_url: string | null
   status: string
