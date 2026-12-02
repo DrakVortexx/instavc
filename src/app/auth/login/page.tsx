@@ -23,7 +23,11 @@ export default function LoginPage() {
     try {
       const response = await auth.login(email, password)
       setAuth(response.user, response.token)
-      router.push('/')
+      
+      // Wait a tick for state to persist to localStorage before redirecting
+      setTimeout(() => {
+        router.push('/')
+      }, 0)
     } catch (err: any) {
       setError(err.message)
     } finally {

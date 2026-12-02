@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "InstaVC - Discord Clone",
+  title: "InstaVC",
   description: "A Discord clone built with Next.js and PostgreSQL",
 };
 
