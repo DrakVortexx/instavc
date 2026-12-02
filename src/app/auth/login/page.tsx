@@ -22,15 +22,18 @@ export default function LoginPage() {
 
     try {
       const response = await auth.login(email, password)
+      
+      // Manually set localStorage first
+      localStorage.setItem('token', response.token)
+      localStorage.setItem('user', JSON.stringify(response.user))
+      
+      // Then update state
       setAuth(response.user, response.token)
       
-      // Wait a tick for state to persist to localStorage before redirecting
-      setTimeout(() => {
-        router.push('/')
-      }, 0)
+      // Force navigation with window.location for guaranteed redirect
+      window.location.href = '/'
     } catch (err: any) {
       setError(err.message)
-    } finally {
       setLoading(false)
     }
   }
