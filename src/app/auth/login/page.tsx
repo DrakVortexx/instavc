@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/components/providers'
 import { auth } from '@/lib/api'
@@ -12,8 +12,15 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const { setAuth } = useAuth()
+  const { setAuth, user, isLoading } = useAuth()
   const router = useRouter()
+
+  // If already logged in, redirect to home
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.push('/')
+    }
+  }, [user, isLoading, router])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -36,6 +43,18 @@ export default function LoginPage() {
       setError(err.message)
       setLoading(false)
     }
+  }
+
+  // Don't render login form if already logged in
+  if (isLoading || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500">
+        <div className="text-center">
+          <div className="inline-block w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin mb-4"></div>
+          <p className="text-white">Loading...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
