@@ -45,8 +45,8 @@ export default function LoginPage() {
     }
   }
 
-  // Don't render login form if already logged in
-  if (isLoading || user) {
+  // Show loading only while checking initial auth
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500">
         <div className="text-center">
@@ -55,6 +55,11 @@ export default function LoginPage() {
         </div>
       </div>
     )
+  }
+
+  // If logged in, don't show login form (will redirect via useEffect)
+  if (user) {
+    return null
   }
 
   return (
